@@ -99,19 +99,22 @@ public class MainActivity extends Activity {
         double[] p = readPoint();
         if (p == null) return;
 
-        if (Settings.Global.getInt(getContentResolver(),
-                Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) == 0) {
-            ask("Turn on Developer options",
-                    "In About phone, tap Build number 7 times. On some phones it is under "
-                            + "Software information. Then come back here.",
-                    Settings.ACTION_DEVICE_INFO_SETTINGS);
-            return;
-        }
+        // The permission is what counts. If it was granted by an adb command, Android
+        // accepts mock locations even while Developer options is off.
         if (!isMockApp()) {
-            ask("Select this app",
-                    "In Developer options, open \"Select mock location app\" and choose "
-                            + "Fixed Location. Then come back here.",
-                    Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS);
+            boolean devOn = Settings.Global.getInt(getContentResolver(),
+                    Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) != 0;
+            if (devOn) {
+                ask("Select this app",
+                        "In Developer options, open \"Select mock location app\" and choose "
+                                + "Fixed Location. Then come back here.",
+                        Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS);
+            } else {
+                ask("Turn on Developer options",
+                        "In About phone, tap Build number 7 times. On some phones it is under "
+                                + "Software information. Then come back here.",
+                        Settings.ACTION_DEVICE_INFO_SETTINGS);
+            }
             return;
         }
         LocationManager lm = (LocationManager) getSystemService(LOCATION_SERVICE);
